@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import type { NavioRPG, BateriaAA } from './types';
+import { criarZeroKamikaze, criarBombardeiroVal, criarTorpedeiroKate, processarAtaque } from './engine';
 
 export function carregarNavioUAD(nomeArquivo: string, aadLevesExtras: number = 12): NavioRPG {
   // 1. Lê o arquivo JSON da pasta data
@@ -76,16 +77,21 @@ export function carregarNavioUAD(nomeArquivo: string, aadLevesExtras: number = 1
 }
 
 // --- ÁREA DE TESTE ---
-// Roda o parser nos dois navios e imprime no terminal
 try {
-  console.log("=== CARREGANDO FROTA BRASILEIRA ===");
+  const tamoio = carregarNavioUAD('dd_tamoio.json', 10);
   
-  const alcantara = carregarNavioUAD('cl_alcantara.json', 24); // Adicionando 24 AAs leves no Cruzador
-  console.log("\nFicha do Navio 1:", JSON.stringify(alcantara, null, 2));
+  console.log(`\n⚔️ INICIANDO SIMULAÇÃO DE ATAQUE MISTO CONTRA O ${tamoio.nome} ⚔️`);
+  
+  // Criamos os 3 tipos de ameaça
+  const kamikaze = criarZeroKamikaze();
+  const bombardeiro = criarBombardeiroVal();
+  const torpedeiro = criarTorpedeiroKate();
 
-  const tamoio = carregarNavioUAD('dd_tamoio.json', 10); // Adicionando 10 AAs leves no Destroyer
-  console.log("\nFicha do Navio 2:", JSON.stringify(tamoio, null, 2));
+  // Soltamos os três em cima do navio para testar a sorte no RNG!
+  processarAtaque(tamoio, bombardeiro);
+  processarAtaque(tamoio, torpedeiro);
+  processarAtaque(tamoio, kamikaze);
 
 } catch (erro) {
-  console.error("Erro ao carregar o navio. Verifique se os arquivos estão na pasta 'data/' com os nomes certinhos!", erro);
+  console.error("Erro no teste:", erro);
 }
